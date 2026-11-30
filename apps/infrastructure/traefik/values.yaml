@@ -102,6 +102,7 @@ traefik:
         - traefik-security-headers@kubernetescrd
         - traefik-rate-limit@kubernetescrd
         - traefik-conn-limit@kubernetescrd
+        # - crowdsec-crowdsec-traefik-bouncer@kubernetescrd
       forwardedHeaders:
         trustedIPs:
           - 127.0.0.1/32
