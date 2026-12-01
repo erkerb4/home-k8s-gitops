@@ -193,7 +193,6 @@ traefik:
       tls: {}
 
   volumes:
-  - name: crowdsec-bouncer-key
+  - name: app-config
     mountPath: /etc/traefik/crowdsec
     type: secret
-    secretName: app-config
