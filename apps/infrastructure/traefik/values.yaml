@@ -191,3 +191,9 @@ traefik:
       matchRule: Host(`ingress.xtr.pub`) && ( PathPrefix(`/dashboard`) || PathPrefix(`/api`))
       entryPoints: ["web"]
       tls: {}
+
+  volumes:
+  - name: crowdsec-bouncer-key
+    mountPath: /etc/traefik/crowdsec
+    type: secret
+    secretName: app-config
