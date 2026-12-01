@@ -86,6 +86,7 @@ traefik:
           - 192.168.30.50/26
       middlewares:
         - traefik-security-headers-int@kubernetescrd
+        - crowdsec-crowdsec@kubernetescrd
     webext:
       port: 8843
       protocol: TCP
@@ -102,7 +103,7 @@ traefik:
         - traefik-security-headers@kubernetescrd
         - traefik-rate-limit@kubernetescrd
         - traefik-conn-limit@kubernetescrd
-        # - crowdsec-crowdsec-traefik-bouncer@kubernetescrd
+        - crowdsec-crowdsec@kubernetescrd
       forwardedHeaders:
         trustedIPs:
           - 127.0.0.1/32
