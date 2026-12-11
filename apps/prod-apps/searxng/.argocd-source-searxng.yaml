@@ -4,5 +4,5 @@ helm:
     value: searxng/searxng
     forcestring: true
   - name: searxng.controllers.searxng.containers.main.image.tag
-    value: 2026.12.6-410179429
+    value: 2026.12.11-810901eb5
     forcestring: true
