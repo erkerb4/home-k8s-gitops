@@ -1,0 +1,60 @@
+# db:
+#   finalizers:
+#     - percona.com/delete-pvc
+#   users:
+#   - name: recipe
+#     databases:
+#     - meals
+#   instances:
+#   - name: mealie
+#     replicas: 1
+#     initContainer:
+#       image: percona/percona-postgresql-operator:2.8.2
+#       resources:
+#         limits:
+#           cpu: 750m
+#           memory: 512Mi
+#       containerSecurityContext:
+#         runAsUser: 1001
+#         runAsGroup: 1001
+#         runAsNonRoot: true
+#         privileged: false
+#         allowPrivilegeEscalation: false
+#         readOnlyRootFilesystem: true
+#         capabilities:
+#           add:
+#             - NET_ADMIN
+#             - SYS_TIME
+#           drop:
+#             - ALL
+#     resources:
+#       requests:
+#         cpu: 100m
+#         memory: 128Mi
+#       limits:
+#         cpu: 750m
+#         memory: 512Mi
+#     dataVolumeClaimSpec:
+#       # storageClassName: local-path
+#       accessModes:
+#       - ReadWriteOnce
+#       resources:
+#         requests:
+#           storage: 2Gi
+#   proxy:
+#     pgBouncer:
+#       replicas: 1
+#       config:
+#         global:
+#           pool_mode: transaction
+#           client_tls_sslmode: prefer
+#           server_tls_sslmode: prefer
+#   backups:
+#     enabled: false
+#   patroni:
+#     dynamicConfiguration:
+#       postgresql:
+#         parameters:
+#           password_encryption: scram-sha-256
+#         pg_hba:
+#         - host all all 0.0.0.0/0 scram-sha-256

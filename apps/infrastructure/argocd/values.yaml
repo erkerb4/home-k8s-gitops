@@ -145,6 +145,10 @@ argo-cd:
         name: emberstack
         type: helm
         url: https://emberstack.github.io/helm-charts
+      percona:
+        name: percona
+        type: helm
+        url: https://percona.github.io/percona-helm-charts/
   dex:
     enabled: false
 
@@ -671,6 +675,7 @@ argocd-apps:
       - 'https://bjw-s-labs.github.io/helm-charts'
       - 'oci://ghcr.io/dragonflydb/dragonfly/helm/dragonfly'
       - 'ghcr.io/dragonflydb/dragonfly/helm/dragonfly'
+      - 'https://percona.github.io/percona-helm-charts/'
       destinations:
       - namespace: argocd
         server: https://kubernetes.default.svc
@@ -703,6 +708,8 @@ argocd-apps:
       - namespace: linkwarden
         server: https://kubernetes.default.svc
       - namespace: lemonade
+        server: https://kubernetes.default.svc
+      - namespace: percona-operator
         server: https://kubernetes.default.svc
       clusterResourceWhitelist:
       - group: '*'

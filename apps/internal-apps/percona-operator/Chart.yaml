@@ -1,0 +1,25 @@
+apiVersion: v2
+name: pg-operator
+description: 'A Helm chart to deploy the Percona Operator for PostgreSQL'
+type: application
+version: 3.1.1
+home: https://docs.percona.com/percona-operator-for-postgresql/2.0
+keywords:
+  - PostgreSQL
+  - Operator
+  - Database
+  - Postgres
+  - SQL
+  - RDBMS
+sources:
+  - https://github.com/percona/percona-helm-charts/tree/main/charts/pg-operator
+  - https://github.com/percona/percona-helm-charts/tree/main/charts/pg-db
+dependencies:
+  - name: pg-operator
+    repository: "@percona"
+    version: 3.1.1
+    alias: pg
+  - name: pg-db
+    repository: "@percona"
+    version: 3.1.1
+    alias: db
