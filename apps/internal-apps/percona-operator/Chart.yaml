@@ -19,7 +19,7 @@ dependencies:
     repository: "@percona"
     version: 3.1.1
     alias: pg
-  - name: pg-db
-    repository: "@percona"
-    version: 3.1.1
-    alias: db
+  # - name: pg-db
+  #   repository: "@percona"
+  #   version: 3.1.1
+  #   alias: db
