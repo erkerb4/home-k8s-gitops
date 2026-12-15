@@ -50,6 +50,7 @@ traefik:
   - --providers.kubernetesingress.ingressendpoint.ip=192.168.30.50
   - --entrypoints.websecure.forwardedHeaders.trustedIPs=192.168.30.50/26,127.0.0.1/32
   - --entrypoints.webext.forwardedHeaders.trustedIPs=192.168.30.50/26,127.0.0.1/32
+  - --certificatesresolvers.le-prod.acme.dnschallenge.disablepropagationcheck=true
   service:
     enabled: true
     type: LoadBalancer
