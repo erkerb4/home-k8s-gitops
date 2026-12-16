@@ -1,12 +1,5 @@
 traefik:
   fullnameOverride: traefik
-  logs:
-    general:
-      # -- DEBUG, PANIC, FATAL, ERROR, WARN, and INFO.
-      level: ERROR
-    access:
-      enabled: false
-      format: json
   experimental:
     plugins:
       traefikoidc:
@@ -38,8 +31,6 @@ traefik:
       publishedService:
         enabled: true
 
-  globalArguments: []
-
   additionalArguments:
   - --serversTransport.insecureSkipVerify=true
   - --metrics=true
@@ -52,12 +43,12 @@ traefik:
   - --entrypoints.webext.forwardedHeaders.trustedIPs=192.168.30.50/26,127.0.0.1/32
   service:
     enabled: true
-    type: LoadBalancer
     annotations:
       io.cilium/lb-ipam-ips: 192.168.30.50
     labels:
       lb: "true"
     spec:
+      type: LoadBalancer
       loadBalancerIP: "192.168.30.50"
       externalTrafficPolicy: Local
       internalTrafficPolicy: Cluster
@@ -71,39 +62,43 @@ traefik:
       port: 8000
       exposedPort: 80
       protocol: TCP
-      redirections:
-        entryPoint:
-          to: websecure
-          scheme: https
-          permanent: true
+      http:
+        redirections:
+          entryPoint:
+            to: websecure
+            scheme: https
+            permanent: true
     websecure:
-      certResolver: "le-prod"
-      tls:
-        options: traefik-tls13@kubernetescrd
       forwardedHeaders:
         trustedIPs:
           - 127.0.0.1/32
           - 192.168.30.50/26
-      middlewares:
-        - traefik-security-headers-int@kubernetescrd
-        #- crowdsec-crowdsec@kubernetescrd
+      http:
+        middlewares:
+          - traefik-security-headers-int@kubernetescrd
+          #- crowdsec-crowdsec@kubernetescrd
+        tls:
+          options: traefik-tls13@kubernetescrd
+          certResolver: "le-prod"
     webext:
       port: 8843
       protocol: TCP
       exposedPort: 8443
       expose:
         default: true
-      tls:
-        enabled: true
-        options: traefik-tls13@kubernetescrd
       http3:
         enabled: true
         advertisedPort: 8443
-      middlewares:
-        - traefik-security-headers@kubernetescrd
-        - traefik-rate-limit@kubernetescrd
-        - traefik-conn-limit@kubernetescrd
-        - crowdsec-crowdsec@kubernetescrd
+      http:
+        middlewares:
+          - traefik-security-headers@kubernetescrd
+          - traefik-rate-limit@kubernetescrd
+          - traefik-conn-limit@kubernetescrd
+          - crowdsec-crowdsec@kubernetescrd
+        tls:
+          enabled: true
+          options: traefik-tls13@kubernetescrd
+          certResolver: "le-prod"
       forwardedHeaders:
         trustedIPs:
           - 127.0.0.1/32
