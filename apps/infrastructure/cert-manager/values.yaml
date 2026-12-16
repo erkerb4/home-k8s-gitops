@@ -14,19 +14,19 @@ cert-manager:
   #   keep: false
   maxConcurrentChallenges: 15
   enableCertificateOwnerRef: true
-  dns01RecursiveNameserversOnly: true
-  dns01RecursiveNameservers: "192.168.30.1:53"
+  # dns01RecursiveNameserversOnly: true
+  # dns01RecursiveNameservers: "1.1.1.1"
   podLabels:
     application: cert-manager
-  affinity:
-    nodeAffinity:
-      requiredDuringSchedulingIgnoredDuringExecution:
-        nodeSelectorTerms:
-        - matchFields:
-          - key: metadata.name
-            operator: In
-            values:
-            - ike
+  # affinity:
+  #   nodeAffinity:
+  #     requiredDuringSchedulingIgnoredDuringExecution:
+  #       nodeSelectorTerms:
+  #       - matchFields:
+  #         - key: metadata.name
+  #           operator: In
+  #           values:
+  #           - ike
   tolerations:
   - effect: NoSchedule
     key: node-role.kubernetes.io/control-plane
