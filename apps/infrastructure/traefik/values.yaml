@@ -82,7 +82,7 @@ traefik:
           #- crowdsec-crowdsec@kubernetescrd
         tls:
           options: traefik-tls13@kubernetescrd
-          certResolver: "le-prod"
+          # certResolver: "le-prod"
 
     webext:
       port: 8843
@@ -102,7 +102,7 @@ traefik:
         tls:
           enabled: true
           options: traefik-tls13@kubernetescrd
-          certResolver: "le-prod"
+          # certResolver: "le-prod"
       forwardedHeaders:
         trustedIPs:
           - 127.0.0.1/32
@@ -121,7 +121,7 @@ traefik:
         default: true
       exposedPort: 32400
       protocol: TCP
-      
+
     syncthing:
       port: 22000
       expose:
