@@ -14,6 +14,8 @@ cert-manager:
   #   keep: false
   maxConcurrentChallenges: 15
   enableCertificateOwnerRef: true
+  dns01RecursiveNameserversOnly: true
+  dns01RecursiveNameservers: "192.168.30.1:53"
   podLabels:
     application: cert-manager
   affinity:
