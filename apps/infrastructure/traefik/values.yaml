@@ -4,13 +4,13 @@ traefik:
     plugins:
       traefikoidc:
         moduleName: github.com/lukaszraczylo/traefikoidc
-        version: v0.7.5
+        version: v1.0.68
       fail2ban:
         moduleName: "github.com/tomMoulard/fail2ban"
-        version: "v0.8.7"
+        version: "v0.11.1"
       bouncer:
         moduleName: github.com/maxlerebourg/crowdsec-bouncer-traefik-plugin
-        version: "v1.4.5"
+        version: "v1.8.4"
 
   deployment:
     kind: DaemonSet
@@ -38,9 +38,10 @@ traefik:
   - --metrics.prometheus.addEntryPointsLabels=true
   - --metrics.prometheus.addServicesLabels=true
   - --metrics.prometheus.entryPoint=metrics
-  - --providers.kubernetesingress.ingressendpoint.ip=192.168.30.50
-  - --entrypoints.websecure.forwardedHeaders.trustedIPs=192.168.30.50/26,127.0.0.1/32
-  - --entrypoints.webext.forwardedHeaders.trustedIPs=192.168.30.50/26,127.0.0.1/32
+  - -entryPoints.syncthing.transport.respondingTimeouts.idleTimeout=900s
+  # - --providers.kubernetesingress.ingressendpoint.ip=192.168.30.50
+  # - --entrypoints.websecure.forwardedHeaders.trustedIPs=192.168.30.50/26,127.0.0.1/32
+  # - --entrypoints.webext.forwardedHeaders.trustedIPs=192.168.30.50/26,127.0.0.1/32
   service:
     enabled: true
     annotations:
@@ -58,6 +59,7 @@ traefik:
       port: 9000
       exposedPort: 9000
       protocol: TCP
+
     web:
       port: 8000
       exposedPort: 80
@@ -68,6 +70,7 @@ traefik:
             to: websecure
             scheme: https
             permanent: true
+
     websecure:
       forwardedHeaders:
         trustedIPs:
@@ -80,6 +83,7 @@ traefik:
         tls:
           options: traefik-tls13@kubernetescrd
           certResolver: "le-prod"
+
     webext:
       port: 8843
       protocol: TCP
@@ -110,53 +114,24 @@ traefik:
         default: true
       exposedPort: 9100
       protocol: TCP
+
     plex:
       port: 32400
       expose:
         default: true
       exposedPort: 32400
       protocol: TCP
-    whisper:
-      port: 10300
+      
+    syncthing:
+      port: 22000
       expose:
         default: true
-      exposedPort: 10300
+      exposedPort: 22000
       protocol: TCP
-    piper:
-      port: 10200
-      expose:
-        default: true
-      exposedPort: 10200
-      protocol: TCP
-
-  # podDisruptionBudget:
-  #   enabled: false
-  #   minAvailable: 1
 
   autoscaling:
     enabled: false
-    # minReplicas: 2
-    # maxReplicas: 3
-    # metrics:
-    # - type: Resource
-    #   resource:
-    #     name: memory
-    #     target:
-    #       type: Utilization
-    #       averageUtilization: 60
-    # - type: Resource
-    #   resource:
-    #     name: cpu
-    #     target:
-    #       type: Utilization
-    #       averageUtilization: 60
-    # behavior:
-    #   scaleDown:
-    #     stabilizationWindowSeconds: 300
-    #     policies:
-    #     - type: Pods
-    #       value: 1
-    #       periodSeconds: 60
+
   tolerations:
   - effect: NoSchedule
     key: node-role.kubernetes.io/control-plane
@@ -167,17 +142,8 @@ traefik:
       cpu: "125m"
       memory: "256Mi"
     limits:
-      cpu: "750m"
+      cpu: "1"
       memory: "512Mi"
-
-  # affinity:
-  #   podAntiAffinity:
-  #     requiredDuringSchedulingIgnoredDuringExecution:
-  #       - labelSelector:
-  #           matchLabels:
-  #             app.kubernetes.io/name: '{{ template "traefik.name" . }}'
-  #             app.kubernetes.io/instance: '{{ .Release.Name }}-{{ .Release.Namespace }}'
-  #         topologyKey: kubernetes.io/hostname
 
   ingressRoute:
     dashboard:

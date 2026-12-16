@@ -643,10 +643,6 @@ argocd-apps:
         server: https://kubernetes.default.svc
       - namespace: plex
         server: https://kubernetes.default.svc
-      - namespace: ffk
-        server: https://kubernetes.default.svc
-      - namespace: dev-ffk
-        server: https://kubernetes.default.svc
       - namespace: overseerr
         server: https://kubernetes.default.svc
       - namespace: vaultwarden
@@ -691,7 +687,7 @@ argocd-apps:
         server: https://kubernetes.default.svc
       - namespace: mealie
         server: https://kubernetes.default.svc
-      - namespace: barlie
+      - namespace: donetick
         server: https://kubernetes.default.svc
       - namespace: ollama
         server: https://kubernetes.default.svc
@@ -700,8 +696,6 @@ argocd-apps:
       - namespace: kometa
         server: https://kubernetes.default.svc
       - namespace: vikunja
-        server: https://kubernetes.default.svc
-      - namespace: voice-assistant
         server: https://kubernetes.default.svc
       - namespace: bentopdf
         server: https://kubernetes.default.svc
