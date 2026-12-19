@@ -132,11 +132,11 @@ traefik:
   autoscaling:
     enabled: false
 
-  tolerations:
-  - effect: NoSchedule
-    key: node-role.kubernetes.io/control-plane
-  - operator: Exists
-    key: CriticalAddonsOnly
+  # tolerations:
+  # - effect: NoSchedule
+  #   key: node-role.kubernetes.io/control-plane
+  # - operator: Exists
+  #   key: CriticalAddonsOnly
   resources:
     requests:
       cpu: "125m"
