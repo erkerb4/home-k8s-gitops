@@ -70,7 +70,7 @@ cilium:
   autoDirectNodeRoutes: true
   installNoConntrackIptablesRules: true
   annotateK8sNode: true
-  enableIPv4BIGTCP: true
+  enableIPv4BIGTCP: false
   bpf:
     masquerade: true
   ipMasqAgent:
