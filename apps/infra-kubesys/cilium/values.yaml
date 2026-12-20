@@ -94,4 +94,4 @@ lbIP:
         matchLabels:
           lb: "true"
     l2announcements:
-      interfaces: ["enp2s0f1", "enp1s0"]
+      interfaces: ["enp2s0f1", "enp1s0", "enp4s0"]
