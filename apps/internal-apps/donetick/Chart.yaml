@@ -1,0 +1,10 @@
+---
+apiVersion: v2
+description: Donetick application
+name: donetick
+version: "1.0.0"
+dependencies:
+  - name: app-template
+    repository: "@bjws"
+    version: "4.1.2"
+    alias: donetick

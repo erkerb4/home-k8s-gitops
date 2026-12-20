@@ -1,0 +1,228 @@
+donetick:
+  defaultPodOptions:
+    automountServiceAccountToken: false
+    dnsConfig:
+      options:
+        - name: ndots
+          value: "3"
+    labels:
+      application: donetick
+    securityContext:
+      # runAsUser: 1359
+      # fsGroup: 1359
+      # fsGroupChangePolicy: "Always"
+      # runAsNonRoot: true
+      seccompProfile:
+        type: RuntimeDefault
+  controllers:
+    donetick:
+      type: deployment
+      annotations:
+        reloader.stakater.com/auto: "true"
+      containers:
+        main:
+          image:
+            repository: donetick/donetick
+            tag: "v0.1.86"
+            pullPolicy: IfNotPresent
+          env:
+            TZ: "America/New_York"
+            DONETICK_DISABLE_SIGNUP: "true"
+            DT_PUBLIC_HOST: "https://donetick.xtr.pub"
+            DT_SERVE_SWAGGER: true
+            DT_LOGGING_LEVEL: "debug"
+            DT_ENV: "selfhosted"
+            DT_DATABYSE_TYPE: "sqlite"
+            DT_SQLITE_PATH: "/sqlite/donetick.db"
+            DT_OAUTH2_NAME: "BayLabs Login"
+            DT_OAUTH2_SCOPES: "openid, profile, email"
+            DT_JWT_SESSION_TIME: "168h"
+            DT_JWT_MAX_REFRESH: "1440h"
+            DT_SERVER_CORS_ALLOW_ORIGINS: "donetick://auth/oauth2,http://localhost:5173,http://localhost:7926,http://localhost,https://localhost,capacitor://localhost,https://donetick.xtr.pub"
+            DT_EMAIL_EMAIL: "noreply-todo@baylabs.dev"
+            DT_SINGLE_CIRCLE_INSTANCE: "true"
+            DT_DISABLE_PASSWORD_AUTH: "true"
+            DT_EMAIL_APPHOST: "https://donetick.xtr.pub"
+            DT_JWT_SECRET:
+              valueFrom:
+                secretKeyRef:
+                  name: app-config
+                  key: jwt_secret
+            DT_OAUTH2_CLIENT_ID:
+              valueFrom:
+                secretKeyRef:
+                  name: donetick-oidc-credentials
+                  key: client_id
+            DT_OAUTH2_CLIENT_SECRET:
+              valueFrom:
+                secretKeyRef:
+                  name: donetick-oidc-credentials
+                  key: client_secret
+            DT_OAUTH2_REDIRECT_URL:
+              valueFrom:
+                secretKeyRef:
+                  name: donetick-oidc-credentials
+                  key: callback_urls
+            DT_OAUTH2_AUTH_URL:
+              valueFrom:
+                secretKeyRef:
+                  name: donetick-oidc-credentials
+                  key: authorization_url
+            DT_OAUTH2_TOKEN_URL:
+              valueFrom:
+                secretKeyRef:
+                  name: donetick-oidc-credentials
+                  key: token_url
+            DT_OAUTH2_USER_INFO_URL:
+              valueFrom:
+                secretKeyRef:
+                  name: donetick-oidc-credentials
+                  key: userinfo_url
+            DT_EMAIL_HOST:
+              valueFrom:
+                secretKeyRef:
+                  name: app-config
+                  key: mail_host
+            DT_EMAIL_USER:
+              valueFrom:
+                secretKeyRef:
+                  name: app-config
+                  key: mail_username
+            DT_EMAIL_KEY:
+              valueFrom:
+                secretKeyRef:
+                  name: app-config
+                  key: mail_key
+            DT_EMAIL_PORT: "587"
+          probes:
+            liveness:
+              enabled: true
+            readiness:
+              enabled: true
+            startup:
+              enabled: true
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+              - ALL
+          resources:
+            limits:
+              cpu: "1"
+              memory: 768Mi
+            requests:
+              cpu: 500m
+              memory: 256Mi
+  service:
+    app:
+      controller: donetick
+      ports:
+        http:
+          enabled: true
+          primary: true
+          port: 2021
+          protocol: HTTP
+  ingress:
+    main:
+      enabled: true
+      annotations:
+        cert-manager.io/cluster-issuer: le-prod
+        traefik.ingress.kubernetes.io/router.entrypoints: websecure
+        traefik.ingress.kubernetes.io/router.pathmatcher: PathPrefix
+      hosts:
+        - host: donetick.xtr.pub
+          paths:
+            - path: /
+              pathType: ImplementationSpecific
+              service:
+                identifier: app
+                port: http
+      tls:
+      - hosts:
+        - donetick.xtr.pub
+        secretName: tls-secret
+  persistence:
+    config:
+      ## config is generated via
+      ## env vars. No need to create this
+      ## unless there are configs that can't be set
+      ## via env vars
+      enabled: false
+      type: persistentVolumeClaim
+      storageClass: ec-gold
+      accessMode: ReadWriteOnce
+      size: "128Mi"
+      advancedMounts:
+        donetick:
+          main:
+          - path: /config
+    app-data:
+      enabled: true
+      type: persistentVolumeClaim
+      storageClass: ec-gold
+      accessMode: ReadWriteOnce
+      size: "512Mi"
+      advancedMounts:
+        donetick:
+          main:
+            - path: /donetick-data
+    db:
+      enabled: true
+      type: persistentVolumeClaim
+      storageClass: ec-gold
+      accessMode: ReadWriteOnce
+      size: "512Mi"
+      advancedMounts:
+        donetick:
+          main:
+            - path: /sqlite/
+    # app-config:
+    #   enabled: false
+    #   type: custom
+    #   volumeSpec:
+    #     secret:
+    #       secretName: app-config
+    #   globalMounts:
+    #     - path: /app/config
+
+  networkpolicies:
+    main:
+      enabled: true
+      controller: donetick
+      policyTypes:
+        - Ingress
+        - Egress
+      rules:
+        ingress:
+          - from:
+              - namespaceSelector:
+                  matchLabels:
+                    name: traefik
+                podSelector:
+                  matchLabels:
+                     app.kubernetes.io/name: traefik
+        egress:
+          - to:
+              - namespaceSelector: {}
+                podSelector:
+                  matchLabels:
+                    k8s-app: kube-dns
+            ports:
+              - port: 53
+                protocol: UDP
+          # - to:
+          #     - ipBlock:
+          #         cidr: 0.0.0.0/0
+
+infisicalSecret:
+  app-config:
+    syncInterval: 120
+
+imageUpdater:
+  images:
+  - alias: "donetick"
+    imageName: "donetick/donetick:v.0.1.x"
+    manifestTargets:
+      helm:
+        name: "donetick.controllers.donetick.containers.main.image.repository"
+        tag: "donetic.controllers.donetick.containers.main.image.tag"
