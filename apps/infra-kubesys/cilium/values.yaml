@@ -77,10 +77,10 @@ cilium:
     enabled: true
     config:
       nonMasqueradeCIDRs:
-       - 172.30.0.0/16
+       - 172.30.0.0/20
   tunnelProtocol: geneve
   loadBalancer:
-    acceleration: best-effort
+    acceleration: disabled
     mode: dsr
     dsrDispatch: geneve
 
