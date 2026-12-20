@@ -15,7 +15,6 @@ traefik:
   deployment:
     kind: DaemonSet
 
-
   ingressClass:
     enabled: true
     isDefaultClass: true
@@ -98,11 +97,10 @@ traefik:
           - traefik-security-headers@kubernetescrd
           - traefik-rate-limit@kubernetescrd
           - traefik-conn-limit@kubernetescrd
-          - crowdsec-crowdsec@kubernetescrd
+          # - crowdsec-crowdsec@kubernetescrd
         tls:
           enabled: true
           options: traefik-tls13@kubernetescrd
-          # certResolver: "le-prod"
       forwardedHeaders:
         trustedIPs:
           - 127.0.0.1/32
@@ -111,7 +109,7 @@ traefik:
     metrics:
       port: 9100
       expose:
-        default: true
+        default: false
       exposedPort: 9100
       protocol: TCP
 
@@ -151,7 +149,7 @@ traefik:
       annotations: {}
       labels: {}
       matchRule: Host(`ingress.xtr.pub`) && ( PathPrefix(`/dashboard`) || PathPrefix(`/api`))
-      entryPoints: ["web"]
+      entryPoints: ["websecure"]
       tls: {}
 
   volumes:

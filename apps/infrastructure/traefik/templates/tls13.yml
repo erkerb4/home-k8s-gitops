@@ -6,6 +6,7 @@ metadata:
 spec:
   minVersion: VersionTLS13
   curvePreferences:
-    - CurveP521
-    - CurveP384
+    - X25519MLKEM768
+    - SecP256r1MLKEM768
+    - SecP384r1MLKEM1024
   sniStrict: true
