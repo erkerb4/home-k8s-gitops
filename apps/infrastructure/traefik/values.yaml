@@ -39,7 +39,7 @@ traefik:
   - --metrics.prometheus.addServicesLabels=true
   - --metrics.prometheus.entryPoint=metrics
   - -entryPoints.syncthing.transport.respondingTimeouts.idleTimeout=900s
-  # - --providers.kubernetesingress.ingressendpoint.ip=192.168.30.50
+  - --providers.kubernetesingress.ingressendpoint.ip=192.168.30.50
   # - --entrypoints.websecure.forwardedHeaders.trustedIPs=192.168.30.50/26,127.0.0.1/32
   # - --entrypoints.webext.forwardedHeaders.trustedIPs=192.168.30.50/26,127.0.0.1/32
   service:
