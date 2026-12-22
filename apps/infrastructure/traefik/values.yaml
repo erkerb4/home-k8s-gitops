@@ -146,11 +146,13 @@ traefik:
   ingressRoute:
     dashboard:
       enabled: true
-      annotations: {}
+      annotations:
+        cert-manager.io/cluster-issuer: le-prod
       labels: {}
       matchRule: Host(`ingress.xtr.pub`) && ( PathPrefix(`/dashboard`) || PathPrefix(`/api`))
       entryPoints: ["websecure"]
-      tls: {}
+      tls:
+        secretName: tls-ingress-svc
 
   volumes:
   - name: app-config
