@@ -80,7 +80,7 @@ traefik:
           - traefik-security-headers-int@kubernetescrd
           #- crowdsec-crowdsec@kubernetescrd
         tls:
-          options: traefik-tls13@kubernetescrd
+          options: traefik-tls13-int@kubernetescrd
           # certResolver: "le-prod"
 
     webext:

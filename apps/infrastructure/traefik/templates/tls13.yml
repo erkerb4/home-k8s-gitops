@@ -1,3 +1,4 @@
+---
 apiVersion: traefik.io/v1alpha1
 kind: TLSOption
 metadata:
@@ -6,7 +7,27 @@ metadata:
 spec:
   minVersion: VersionTLS13
   curvePreferences:
-    - X25519MLKEM768
-    - SecP256r1MLKEM768
-    - SecP384r1MLKEM1024
+    # Post-quantum hybrids (FIPS 203) — negotiated with modern clients
+    - X25519MLKEM768      # Chrome/Edge 131+, Firefox 132+, Safari 26+, Tor 15+, OpenSSL 3.5+, Go 1.24+
+    - SecP256r1MLKEM768   # Go 1.26 default; few clients advertise it, harmless to allow
+    - SecP384r1MLKEM1024  # Go 1.26 default; strongest hybrid
+    # Classical fallbacks — pre-PQ clients still connect (this is what websecure refuses today)
+    - X25519              # universal since ~2014, fast, 128-bit
   sniStrict: true
+---
+apiVersion: traefik.io/v1alpha1
+kind: TLSOption
+metadata:
+  name: tls13-int
+  namespace: {{ .Release.Namespace }}
+spec:
+  minVersion: VersionTLS13
+  curvePreferences:
+    # Post-quantum hybrids (FIPS 203) — negotiated with modern clients
+    - X25519MLKEM768      # Chrome/Edge 131+, Firefox 132+, Safari 26+, Tor 15+, OpenSSL 3.5+, Go 1.24+
+    - SecP256r1MLKEM768   # Go 1.26 default; few clients advertise it, harmless to allow
+    - SecP384r1MLKEM1024  # Go 1.26 default; strongest hybrid
+    # Classical fallbacks — pre-PQ clients still connect (this is what websecure refuses today)
+    - X25519              # universal since ~2014, fast, 128-bit
+    - CurveP384           # 192-bit margin; Mozilla now prefers P-384 over X25519 for non-PQ
+    - CurveP256           # oldest clients (legacy Java, early Android, embedded)
