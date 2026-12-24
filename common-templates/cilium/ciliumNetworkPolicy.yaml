@@ -1,0 +1,156 @@
+{{- /*
+Generic CiliumNetworkPolicy template (Cilium >= 1.12; this cluster runs 1.19).
+Copy this file into a chart's templates/ dir and drive it from values.yaml.
+One entry per policy, keyed by the policy name:
+
+  ciliumNetworkPolicy:
+    <policy-name>:                # key becomes metadata.name
+      # allowDNS: true            # optional (default true): when the policy
+      #                           # defines egress rules, a kube-dns allow rule
+      #                           # is prepended (UDP+TCP 53, L7 dns match-all)
+      # allowNamespace: true      # optional (default true): for each direction
+      #                           # that defines rules, an allow-all rule for
+      #                           # this release's namespace is prepended
+      #                           # (all pods, all ports/protocols)
+      # allowOIDC: false          # optional (default FALSE = opt-in): when the
+      #                           # policy defines egress rules, egress to the
+      #                           # cluster OIDC provider is prepended
+      #                           # (toFQDNs auth.baylabs.dev, 443/TCP).
+      #                           # toFQDNs depends on DNS resolution, so this
+      #                           # is mutually exclusive with allowDNS: false
+      #                           # (rendering fails on that combination).
+      # allowIngress: false       # optional (default FALSE = opt-in): emits an
+      #                           # ingress section allowing the traefik ingress
+      #                           # controller: pods in namespaces labeled
+      #                           # name=traefik AND labeled
+      #                           # app.kubernetes.io/name=traefik +
+      #                           # app.kubernetes.io/instance=traefik-traefik
+      #                           # (all ports). Works standalone
+      #                           # (traefik-only ingress) or combined with
+      #                           # ingress rules. Mutually exclusive with
+      #                           # ingress: [] (rendering fails).
+      # ingress:                  # optional, passed through verbatim.
+      #   - fromEndpoints:        #   [] = deny all ingress; omitted = unrestricted
+      #       - matchLabels:
+      #           io.cilium.k8s.namespace.labels.name: traefik
+      #     toPorts:
+      #       - ports:
+      #         - port: "8080"
+      #           protocol: TCP
+      # egress:                   # optional, passed through verbatim.
+      #   - toFQDNs:              #   [] = deny all egress; omitted = unrestricted
+      #       - matchName: example.com
+      #     toPorts:
+      #       - ports:
+      #         - port: "443"
+      # endpointSelector:         # optional override; defaults to this release's
+      #   matchLabels:            #   pods: app.kubernetes.io/instance=<release>
+      #     app.kubernetes.io/instance: my-app
+      # labels: {}                # optional extra labels
+      # annotations: {}           # optional extra annotations
+
+Semantics: a policy only enforces the directions it defines; once a policy
+selects an endpoint, anything not allowed in that direction is denied.
+The allowDNS/allowNamespace/allowOIDC defaults only inject into directions
+that define rules — an explicit [] deny-all is never overridden.
+allowIngress is the exception: it opts into an ingress section itself
+(allowing traefik) even when no ingress rules are given.
+Use a CiliumClusterwideNetworkPolicy (change kind below) for cluster-wide scope.
+*/}}
+{{- range $name, $policy := $.Values.ciliumNetworkPolicy }}
+{{- if and $policy.allowOIDC (eq $policy.allowDNS false) }}
+{{- fail (printf "ciliumNetworkPolicy %q: allowOIDC requires DNS egress (toFQDNs depends on DNS resolution of auth.baylabs.dev); allowOIDC and allowDNS: false are mutually exclusive" $name) }}
+{{- end }}
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: {{ $name }}
+  namespace: {{ $.Release.Namespace }}
+  {{- with $policy.labels }}
+  labels:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+  {{- with $policy.annotations }}
+  annotations:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+spec:
+  {{- with $policy.endpointSelector }}
+  endpointSelector:
+    {{- toYaml . | nindent 4 }}
+  {{- else }}
+  # Default: all pods of this Helm release (bjw-s app-template convention)
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/instance: {{ $.Release.Name }}
+  {{- end }}
+  {{- if or (hasKey $policy "ingress") $policy.allowIngress }}
+  ingress:
+    {{- if and (hasKey $policy "ingress") (empty $policy.ingress) }}
+    {{- if $policy.allowIngress }}
+    {{- fail (printf "ciliumNetworkPolicy %q: allowIngress and ingress: [] are mutually exclusive (explicit deny-all); use allowIngress without an ingress key to allow traefik ingress" $name) }}
+    {{- else }}
+    []
+    {{- end }}
+    {{- else }}
+    {{- if ne $policy.allowNamespace false }}
+    # default: allow all ingress from this namespace
+    - fromEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: {{ $.Release.Namespace }}
+    {{- end }}
+    {{- if $policy.allowIngress }}
+    # allowIngress: allow the traefik ingress controller (namespace label AND
+    # traefik pod labels — fails closed if traefik's labels ever change)
+    - fromEndpoints:
+        - matchLabels:
+            io.cilium.k8s.namespace.labels.name: traefik
+            app.kubernetes.io/name: traefik
+            app.kubernetes.io/instance: traefik-traefik
+    {{- end }}
+    {{- with $policy.ingress }}
+    {{- toYaml . | nindent 4 }}
+    {{- end }}
+    {{- end }}
+  {{- end }}
+  {{- if hasKey $policy "egress" }}
+  egress:
+    {{- $egress := $policy.egress }}
+    {{- if and (not (empty $egress)) (ne $policy.allowNamespace false) }}
+    # default: allow all egress to this namespace
+    - toEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: {{ $.Release.Namespace }}
+    {{- end }}
+    {{- if and (not (empty $egress)) (ne $policy.allowDNS false) }}
+    - toEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: kube-system
+            k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - port: "53"
+              protocol: UDP
+            - port: "53"
+              protocol: TCP
+          rules:
+            dns:
+              - matchPattern: "*"
+    {{- end }}
+    {{- if and (not (empty $egress)) $policy.allowOIDC }}
+    # opt-in: allow egress to the cluster OIDC provider
+    - toFQDNs:
+        - matchName: auth.baylabs.dev
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP
+    {{- end }}
+    {{- if not (empty $egress) }}
+    {{- toYaml $egress | nindent 4 }}
+    {{- else }}
+    []
+    {{- end }}
+  {{- end }}
+{{- end }}
