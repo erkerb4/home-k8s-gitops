@@ -1,6 +1,6 @@
 deployment:
   controller:
-    image: rancher/system-upgrade-controller:v0.21.2
+    image: rancher/system-upgrade-controller:v0.21.1
 
 configMap:
   controllerEnv:
