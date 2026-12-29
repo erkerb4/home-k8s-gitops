@@ -149,6 +149,10 @@ argo-cd:
         name: percona
         type: helm
         url: https://percona.github.io/percona-helm-charts/
+      crowdsec:
+        name: crowdsec
+        type: helm
+        url: https://crowdsecurity.github.io/helm-charts
   dex:
     enabled: false
 
@@ -545,6 +549,7 @@ argocd-apps:
       - 'https://charts.goauthentik.io'
       - 'https://rocm.github.io/gpu-operator'
       - 'https://emberstack.github.io/helm-charts'
+      - 'https://crowdsecurity.github.io/helm-charts'
       destinations:
       - namespace: argocd
         server: https://kubernetes.default.svc
