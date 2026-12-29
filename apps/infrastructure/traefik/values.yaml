@@ -10,7 +10,7 @@ traefik:
         version: "v0.11.1"
       bouncer:
         moduleName: github.com/maxlerebourg/crowdsec-bouncer-traefik-plugin
-        version: "v1.8.4"
+        version: "v1.8.5"
 
   deployment:
     kind: DaemonSet
@@ -30,6 +30,9 @@ traefik:
       publishedService:
         enabled: true
 
+  accessLog:
+    enabled: true
+
   additionalArguments:
   - --serversTransport.insecureSkipVerify=true
   - --metrics=true
@@ -37,10 +40,9 @@ traefik:
   - --metrics.prometheus.addEntryPointsLabels=true
   - --metrics.prometheus.addServicesLabels=true
   - --metrics.prometheus.entryPoint=metrics
-  - -entryPoints.syncthing.transport.respondingTimeouts.idleTimeout=900s
+  - --entryPoints.syncthing.transport.respondingTimeouts.idleTimeout=900s
   - --providers.kubernetesingress.ingressendpoint.ip=192.168.30.50
-  # - --entrypoints.websecure.forwardedHeaders.trustedIPs=192.168.30.50/26,127.0.0.1/32
-  # - --entrypoints.webext.forwardedHeaders.trustedIPs=192.168.30.50/26,127.0.0.1/32
+
   service:
     enabled: true
     annotations:
@@ -130,11 +132,6 @@ traefik:
   autoscaling:
     enabled: false
 
-  # tolerations:
-  # - effect: NoSchedule
-  #   key: node-role.kubernetes.io/control-plane
-  # - operator: Exists
-  #   key: CriticalAddonsOnly
   resources:
     requests:
       cpu: "125m"
@@ -157,16 +154,3 @@ traefik:
   - name: app-config
     mountPath: /etc/traefik/crowdsec
     type: secret
-
-# crowdsec-traefik-bouncer:
-#   bouncer:
-#     crowdsec_bouncer_api_key: "nothintoseeherefolks"
-#     crowdsec_agent_host: crowdsec-service.crowdsec.svc.cluster.local:8080
-#     crowdsec_bouncer_gin_mode: release
-#     env:
-#       - name: CROWDSEC_BOUNCER_API_KEY
-#         valueFrom:
-#           secretKeyRef:
-#             name: app-config
-#             key: bouncer_key_traefik
-#   replicaCount: 1

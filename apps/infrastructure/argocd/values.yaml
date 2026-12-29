@@ -577,6 +577,10 @@ argocd-apps:
         server: https://kubernetes.default.svc
       - namespace: reflector
         server: https://kubernetes.default.svc
+      - namespace: crowdsec
+        server: https://kubernetes.default.svc
+      - namespace: crowdsec-traefik
+        server: https://kubernetes.default.svc
       clusterResourceWhitelist:
       - group: '*'
         kind: '*'
