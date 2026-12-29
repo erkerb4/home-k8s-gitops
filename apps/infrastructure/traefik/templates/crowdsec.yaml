@@ -16,3 +16,9 @@ spec:
       forwardedHeadersTrustedIps:
         - 127.0.0.1/32
         - 192.168.30.50/26
+        - 172.30.0.0/22
+      # Optional AppSec/WAF
+      crowdsecAppsecEnabled: true
+      crowdsecAppsecHost: crowdsec-appsec-service.crowdsec.svc.cluster.local:7422
+      crowdsecAppsecFailureBlock: true
+      crowdsecAppsecUnreachableBlock: true
