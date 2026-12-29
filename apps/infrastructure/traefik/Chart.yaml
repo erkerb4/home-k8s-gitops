@@ -15,3 +15,6 @@ dependencies:
   - name: traefik
     version: "43.3.0"
     repository: '@traefik'
+  - name: crowdsec-traefik-bouncer
+    repository: "@crowdsec"
+    version: "0.1.4"

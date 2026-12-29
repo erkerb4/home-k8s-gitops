@@ -157,3 +157,16 @@ traefik:
   - name: app-config
     mountPath: /etc/traefik/crowdsec
     type: secret
+
+crowdsec-traefik-bouncer:
+  bouncer:
+    crowdsec_bouncer_api_key: "nothintoseeherefolks"
+    crowdsec_agent_host: crowdsec-service.crowdsec.svc.cluster.local:8080
+    crowdsec_bouncer_gin_mode: release
+    env:
+      - name: CROWDSEC_BOUNCER_API_KEY
+        valueFrom:
+          secretKeyRef:
+            name: app-config
+            key: bouncer_key_traefik
+  replicaCount: 1
