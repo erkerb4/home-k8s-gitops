@@ -32,6 +32,7 @@ traefik:
 
   accessLog:
     enabled: true
+    format: json
 
   additionalArguments:
   - --serversTransport.insecureSkipVerify=true
