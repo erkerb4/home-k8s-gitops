@@ -2,15 +2,15 @@ traefik:
   fullnameOverride: traefik
   experimental:
     plugins:
-      traefikoidc:
-        moduleName: github.com/lukaszraczylo/traefikoidc
-        version: v1.0.68
       fail2ban:
         moduleName: "github.com/tomMoulard/fail2ban"
         version: "v0.11.1"
       bouncer:
         moduleName: github.com/maxlerebourg/crowdsec-bouncer-traefik-plugin
         version: "v1.8.5"
+      traefik-real-ip:
+        moduleName: github.com/zekihan/traefik-real-ip
+        version: v0.5.0
 
   deployment:
     kind: DaemonSet
@@ -139,7 +139,7 @@ traefik:
       cpu: "125m"
       memory: "256Mi"
     limits:
-      cpu: "1"
+      cpu: "2"
       memory: "512Mi"
 
   ingressRoute:
