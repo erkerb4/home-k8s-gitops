@@ -1,0 +1,13 @@
+---
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: cf-real-ip
+  namespace: {{ .Release.Namespace }}
+spec:
+  plugin:
+    traefik-real-ip:
+      scopedTrust: true
+      trustCloudFlare: false
+      cloudflareTrustedIPs:
+        - "172.30.0.0/22"
