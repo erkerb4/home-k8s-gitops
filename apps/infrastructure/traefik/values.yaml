@@ -1,5 +1,7 @@
 traefik:
   fullnameOverride: traefik
+  global:
+    checkNewVersion: false
   experimental:
     plugins:
       fail2ban:
@@ -78,12 +80,12 @@ traefik:
         trustedIPs:
           - 127.0.0.1/32
           - 192.168.30.50/26
-          - 172.30.0.0/22
+          - 172.30.0.0/21
       http:
         middlewares:
-          - traefik-security-headers-int@kubernetescrd
+          - traefik_security-headers-int
         tls:
-          options: traefik-tls13-int@kubernetescrd
+          options: traefik_tls13-int
 
     webext:
       port: 8843
@@ -96,18 +98,18 @@ traefik:
         advertisedPort: 8443
       http:
         middlewares:
-          - traefik-security-headers@kubernetescrd
-          - traefik-rate-limit@kubernetescrd
-          - traefik-conn-limit@kubernetescrd
-          - traefik-crowdsec-bouncer@kubernetescrd
+          - traefik_security-headers
+          - traefik_rate-limit
+          - traefik_conn-limit
+          - traefik_crowdsec-bouncer
         tls:
           enabled: true
-          options: traefik-tls13@kubernetescrd
+          options: traefik_tls13
       forwardedHeaders:
         trustedIPs:
           - 127.0.0.1/32
           - 192.168.30.50/26
-          - 172.30.0.0/22
+          - 172.30.0.0/21
 
     metrics:
       port: 9100
