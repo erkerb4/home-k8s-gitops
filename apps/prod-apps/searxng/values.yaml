@@ -118,7 +118,7 @@ searxng:
         cert-manager.io/cluster-issuer: le-prod
         traefik.ingress.kubernetes.io/router.entrypoints: websecure
         traefik.ingress.kubernetes.io/router.pathmatcher: PathPrefix
-        traefik.ingress.kubernetes.io/router.middlewares: traefik-cf-real-ip@kubernetescrd
+        traefik.ingress.kubernetes.io/router.middlewares: traefik_cf-real-ip
   persistence:
     data:
       enabled: true

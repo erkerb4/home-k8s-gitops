@@ -31,6 +31,8 @@ traefik:
       enabled: true
       publishedService:
         enabled: true
+      kubernetesCRD:
+        safeNaming: true
 
   accessLog:
     enabled: true
