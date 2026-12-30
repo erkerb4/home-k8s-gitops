@@ -2,7 +2,7 @@ apiVersion: v2
 name: traefik
 description: A Traefik based Kubernetes ingress controller
 type: application
-version: 3.8.2
+version: "3.8.3"
 keywords:
   - traefik
   - ingress
