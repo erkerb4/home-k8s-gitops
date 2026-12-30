@@ -85,9 +85,9 @@ traefik:
           - 172.30.0.0/21
       http:
         middlewares:
-          - traefik_security-headers-int
+          - traefik_security-headers-int@kubernetescrd
         tls:
-          options: traefik_tls13-int
+          options: traefik_tls13-int@kubernetescrd
 
     webext:
       port: 8843
@@ -100,13 +100,13 @@ traefik:
         advertisedPort: 8443
       http:
         middlewares:
-          - traefik_security-headers
-          - traefik_rate-limit
-          - traefik_conn-limit
-          - traefik_crowdsec-bouncer
+          - traefik_security-headers@kubernetescrd
+          - traefik_rate-limit@kubernetescrd
+          - traefik_conn-limit@kubernetescrd
+          - traefik_crowdsec-bouncer@kubernetescrd
         tls:
           enabled: true
-          options: traefik_tls13
+          options: traefik_tls13@kubernetescrd
       forwardedHeaders:
         trustedIPs:
           - 127.0.0.1/32
