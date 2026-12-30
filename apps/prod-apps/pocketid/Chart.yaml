@@ -1,0 +1,14 @@
+apiVersion: v2
+name: pocket-id
+description: A Helm chart for Pocket-ID using the pocket-id-operator
+type: application
+version: 0.1.0
+appVersion: "1.0.0"
+
+dependencies:
+  - name: pocket-id-operator
+    version: "0.16.3"
+    repository: "oci://ghcr.io/aclerici38/charts"
+  - name: pocket-id-instance
+    version: "0.16.3"
+    repository: "oci://ghcr.io/aclerici38/charts"

@@ -1,0 +1,324 @@
+# Pocket-ID Umbrella Chart Values
+
+## pocket-id-operator (Subchart)
+# Values for the pocket-id-operator dependency
+# See: https://github.com/aclerici38/pocket-id-operator/tree/main/docs/helm-values
+
+pocket-id-operator:
+  instance:
+    enabled: false
+  # operator:
+  #   env:
+  #     - name: ALLOW_DOWNGRADE
+  #       value: "true"
+
+pocket-id-instance:
+  instance:
+    enabled: true
+    name: baylabs
+    spec:
+      deploymentType: StatefulSet
+      image: ghcr.io/pocket-id/pocket-id:v2.19.3-distroless
+      encryptionKey:
+        valueFrom:
+          secretKeyRef:
+            name: app-config
+            key: encryption-key
+      appUrl: "https://auth.baylabs.dev"
+      ui:
+        appName: "BayLABS"
+        disableAnimations: false
+      userManagement:
+        allowUserSignups: "disabled"
+        emailsVerified: true
+      auditLogRetentionDays: 14
+      timezone: "America/New_York"
+      smtp:
+        host: "smtp.eu.mailgun.org"
+        port: 587
+        from: "no-reply@baylabs.dev"
+        user: "authn@mg.baylabs.dev"
+        password:
+          valueFrom:
+            secretKeyRef:
+              name: app-config
+              key: smtp-password
+        tls: "starttls"
+      emailNotifications:
+        loginNotification: true
+        oneTimeAccessAsAdmin: true
+        apiKeyExpiration: true
+        verification: true
+      persistence:
+        enabled: true
+        size: 1Gi
+        storageClass: ec-gold
+      env:
+        - name: ALLOW_DOWNGRADE
+          value: "true"
+        
+  users:
+    - name: eb
+      spec:
+        userInfoSecretRef:
+          name: eb
+        locale: en
+        admin: true
+    - name: gb
+      spec:
+        userInfoSecretRef:
+          name: gb
+        locale: en
+        admin: false
+
+  ## User Groups
+  userGroups:
+    - name: cloudflare
+      spec:
+        friendlyName: cloudflare
+        users:
+          userRefs:
+          - name: eb
+          - name: gb
+    - name: conrad
+      spec:
+        friendlyName: Conrads
+        users:
+          userRefs:
+          - name: eb
+    - name: vikunja
+      spec:
+        friendlyName: Vikunja
+        users:
+          userRefs:
+          - name: eb
+    - name: linkwarden
+      spec:
+        friendlyName: Linkwarden
+        users:
+          userRefs:
+          - name: eb
+    - name: donetick
+      spec:
+        friendlyName: Donetick
+        users:
+          userRefs:
+          - name: eb
+    - name: mealie
+      spec:
+        friendlyName: Mealie
+        users:
+          userRefs:
+          - name: eb
+          - name: gb
+    - name: openwebui-mgr
+      spec:
+        friendlyName: OpenWebUI
+        users:
+          userRefs:
+          - name: eb
+    - name: openwebui
+      spec:
+        friendlyName: OpenWebUI
+        users:
+          userRefs:
+          - name: gb
+    - name: ha
+      spec:
+        friendlyName: HomeAssistant
+        users:
+          userRefs:
+          - name: eb
+          - name: gb
+    - name: hermes
+      spec:
+        friendlyName: Hermes-Agent
+        users:
+          userRefs:
+          - name: eb
+
+## OIDC Clients
+  oidcClients:
+    - name: cloudflare
+      spec:
+        isPublic: false
+        callbackUrls:
+          - "https://conradcf.cloudflareaccess.com/cdn-cgi/access/callback"
+        scim:
+          endpoint: https://conradcf.cloudflareaccess.com/scim/c71bb5e2-0d1b-4457-9f56-92d2bc283a6d
+          tokenSecretRef:
+            name: app-config
+            key: scim-secret
+        pkceEnabled: true
+        requiresReauthentication: true
+        allowedUserGroups:
+          - name: cloudflare
+            namespace: pocketid
+    - name: vikunja
+      spec:
+        isPublic: false
+        launchUrl: "https://todo.xtr.pub"
+        callbackUrls:
+          - "https://todo.xtr.pub/auth/openid/pocketid"
+        pkceEnabled: false
+        requiresReauthentication: false
+        skipConsent: true
+        secret:
+          enabled: true
+          additionalAnnotations:
+            reflector.v1.k8s.emberstack.com/reflection-allowed: "true"
+            reflector.v1.k8s.emberstack.com/reflection-allowed-namespaces: "vikunja"
+            reflector.v1.k8s.emberstack.com/reflection-auto-enabled: "true"
+        clientSecretRotation:
+          enabled: true
+          window:
+            opens: "0 3 * * 0"
+            closesAfter: "1h"
+        allowedUserGroups:
+          - name: vikunja
+            namespace: pocketid
+    - name: openwebui
+      spec:
+        isPublic: false
+        launchUrl: "https://chatgpt.xtr.pub"
+        callbackUrls:
+          - "https://chatgpt.xtr.pub/oauth/oidc/callback"
+        pkceEnabled: false
+        requiresReauthentication: false
+        skipConsent: true
+        secret:
+          enabled: true
+          additionalAnnotations:
+            reflector.v1.k8s.emberstack.com/reflection-allowed: "true"
+            reflector.v1.k8s.emberstack.com/reflection-allowed-namespaces: "openwebui"
+            reflector.v1.k8s.emberstack.com/reflection-auto-enabled: "true"
+        clientSecretRotation:
+          enabled: true
+          window:
+            opens: "0 3 * * 0"
+            closesAfter: "1h"
+        allowedUserGroups:
+          - name: openwebui-mgr
+            namespace: pocketid
+          - name: openwebui
+            namespace: pocketid
+    # - name: linkwarden
+    #   spec:
+    #     isPublic: false
+    #     callbackUrls:
+    #       - "https://pocket.xtr.pub/api/v1/auth/callback/keycloak"
+    #     pkceEnabled: false
+    #     launchUrl: "https://pocket.xtr.pub"
+    #     requiresReauthentication: false
+    #     secret:
+    #       enabled: true
+    #       additionalAnnotations:
+    #         reflector.v1.k8s.emberstack.com/reflection-allowed: "true"
+    #         reflector.v1.k8s.emberstack.com/reflection-allowed-namespaces: "linkwarden"
+    #         reflector.v1.k8s.emberstack.com/reflection-auto-enabled: "true"
+    #     clientSecretRotation:
+    #       enabled: true
+    #       window:
+    #         opens: "0 3 * * 0"
+    #         closesAfter: "1h"
+    #     allowedUserGroups:
+    #       - name: linkwarden
+    #         namespace: pocketid
+    - name: donetick
+      spec:
+        isPublic: false
+        callbackUrls:
+          - "https://donetick.xtr.pub/auth/oauth2"
+          - "donetick://auth/oauth2"
+          - "https://localhost"
+        pkceEnabled: false
+        launchUrl: "https://donetick.xtr.pub/"
+        requiresReauthentication: false
+        skipConsent: true
+        secret:
+          enabled: true
+          additionalAnnotations:
+            reflector.v1.k8s.emberstack.com/reflection-allowed: "true"
+            reflector.v1.k8s.emberstack.com/reflection-allowed-namespaces: "donetick"
+            reflector.v1.k8s.emberstack.com/reflection-auto-enabled: "true"
+        clientSecretRotation:
+          enabled: true
+          window:
+            opens: "0 3 * * 0"
+            closesAfter: "1h"
+        allowedUserGroups:
+          - name: donetick
+            namespace: pocketid
+    - name: mealie
+      spec:
+        isPublic: false
+        launchUrl: "https://meals.baylabs.dev"
+        callbackUrls:
+          - "https://meals.baylabs.dev/login"
+          - "https://meals.baylabs.dev/login?direct=1"
+          - "ghee://oauth/callback"
+        pkceEnabled: true
+        requiresReauthentication: false
+        skipConsent: true
+        secret:
+          enabled: true
+          additionalAnnotations:
+            reflector.v1.k8s.emberstack.com/reflection-allowed: "true"
+            reflector.v1.k8s.emberstack.com/reflection-allowed-namespaces: "mealie"
+            reflector.v1.k8s.emberstack.com/reflection-auto-enabled: "true"
+        clientSecretRotation:
+          enabled: true
+          window:
+            opens: "0 3 * * 0"
+            closesAfter: "1h"
+        allowedUserGroups:
+          - name: mealie
+            namespace: pocketid
+    - name: hermes
+      spec:
+        isPublic: true
+        launchUrl: "https://hermes.xtr.pub"
+        callbackUrls:
+          - "https://hermes.xtr.pub/auth/callback"
+        pkceEnabled: true
+        requiresReauthentication: false
+        skipConsent: true
+        secret:
+          enabled: true
+          additionalAnnotations:
+            reflector.v1.k8s.emberstack.com/reflection-allowed: "true"
+            reflector.v1.k8s.emberstack.com/reflection-allowed-namespaces: "hermes-agent"
+            reflector.v1.k8s.emberstack.com/reflection-auto-enabled: "true"
+        clientSecretRotation:
+          enabled: true
+          window:
+            opens: "0 3 * * 0"
+            closesAfter: "1h"
+        allowedUserGroups:
+          - name: hermes
+            namespace: pocketid
+
+
+ingress:
+  enabled: true
+  host: "auth.baylabs.dev"
+  className: traefik
+  paths:
+    - path: "/"
+      pathType: Prefix
+  annotations:
+    traefik.ingress.kubernetes.io/router.entrypoints: webext
+    traefik.ingress.kubernetes.io/router.pathmatcher: PathPrefix
+    cert-manager.io/cluster-issuer: le-prod
+  tls:
+    - hosts:
+        - "auth.baylabs.dev"
+      secretName: tls-secret
+
+infisicalSecret:
+  app-config:
+    syncInterval: 900
+  eb:
+    secretsPath: "/pocketid/users/eb"
+  gb:
+    secretsPath: "/pocketid/users/gb"

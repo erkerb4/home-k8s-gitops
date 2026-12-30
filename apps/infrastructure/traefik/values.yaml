@@ -78,13 +78,12 @@ traefik:
         trustedIPs:
           - 127.0.0.1/32
           - 192.168.30.50/26
+          - 172.30.0.0/22
       http:
         middlewares:
           - traefik-security-headers-int@kubernetescrd
-          #- crowdsec-crowdsec@kubernetescrd
         tls:
           options: traefik-tls13-int@kubernetescrd
-          # certResolver: "le-prod"
 
     webext:
       port: 8843
@@ -100,7 +99,7 @@ traefik:
           - traefik-security-headers@kubernetescrd
           - traefik-rate-limit@kubernetescrd
           - traefik-conn-limit@kubernetescrd
-          # - crowdsec-crowdsec@kubernetescrd
+          - traefik-crowdsec-bouncer@kubernetescrd
         tls:
           enabled: true
           options: traefik-tls13@kubernetescrd

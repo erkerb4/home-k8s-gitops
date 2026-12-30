@@ -1,0 +1,24 @@
+{{- range .Values.oidcClients }}
+{{- if .enabled }}
+---
+apiVersion: pocketid.internal/v1alpha1
+kind: PocketIDOIDCClient
+metadata:
+  name: {{ .name }}
+  namespace: {{ .namespace | default $.Release.Namespace }}
+  labels:
+    {{- include "pocket-id.labels" $ | nindent 4 }}
+    {{- if .labels }}
+    {{- toYaml .labels | nindent 4 }}
+    {{- end }}
+  {{- if .annotations }}
+  annotations:
+    {{- toYaml .annotations | nindent 4 }}
+  {{- end }}
+spec:
+  {{- if .spec }}
+  {{- toYaml .spec | nindent 4 }}
+  {{- end }}
+  
+{{- end }}
+{{- end }}
