@@ -135,6 +135,30 @@ traefik:
       exposedPort: 22000
       protocol: TCP
 
+    # Wazuh external agents (apps/infrastructure/wazuh IngressRouteTCP).
+    # Raw TCP/TLS, not HTTP — exposed via the Traefik LoadBalancer IP
+    # 192.168.30.50. Agents dial agents.xtr.pub (local DNS -> 192.168.30.50).
+    wazuh-enrollment:
+      port: 1515
+      expose:
+        default: true
+      exposedPort: 1515
+      protocol: TCP
+
+    wazuh-agents-events:
+      port: 1514
+      expose:
+        default: true
+      exposedPort: 1514
+      protocol: TCP
+
+    wazuh-agents-https:
+      port: 1517
+      expose:
+        default: true
+      exposedPort: 1517
+      protocol: TCP
+
   autoscaling:
     enabled: false
 
