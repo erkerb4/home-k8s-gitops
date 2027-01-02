@@ -44,7 +44,11 @@ pocket-id-instance:
         size: 1Gi
         storageClass: ec-gold
       env:
-        - name: ALLOW_DOWNGRADE
+        - name: AUDIT_LOG_RETENTION_DAYS=365
+          value: "21"
+        - name: TRUST_PROXY
+          value: "true"
+        - name: LOG_JSON
           value: "true"
         
   users:
