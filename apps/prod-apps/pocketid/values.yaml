@@ -26,7 +26,7 @@ pocket-id-instance:
         enabled: true
         cidrs:
         - "172.30.0.0/21"
-        - "192.168.30.50/26"
+        - "192.168.30.50/32"
       timezone: "America/New_York"
       smtp:
         host: "smtp.eu.mailgun.org"
