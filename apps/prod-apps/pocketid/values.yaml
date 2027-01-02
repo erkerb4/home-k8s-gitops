@@ -23,8 +23,10 @@ pocket-id-instance:
         emailsVerified: true
       auditLogRetentionDays: 21
       trustedProxies:
-       - "172.30.0.0/21"
-       - "192.168.30.50/26"
+        enabled: true
+        cidrs:
+        - "172.30.0.0/21"
+        - "192.168.30.50/26"
       timezone: "America/New_York"
       smtp:
         host: "smtp.eu.mailgun.org"
