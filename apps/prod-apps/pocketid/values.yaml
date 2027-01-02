@@ -1,16 +1,6 @@
-# Pocket-ID Umbrella Chart Values
-
-## pocket-id-operator (Subchart)
-# Values for the pocket-id-operator dependency
-# See: https://github.com/aclerici38/pocket-id-operator/tree/main/docs/helm-values
-
 pocket-id-operator:
   instance:
     enabled: false
-  # operator:
-  #   env:
-  #     - name: ALLOW_DOWNGRADE
-  #       value: "true"
 
 pocket-id-instance:
   instance:
@@ -104,6 +94,7 @@ pocket-id-instance:
         users:
           userRefs:
           - name: eb
+          - name: gb
     - name: mealie
       spec:
         friendlyName: Mealie
