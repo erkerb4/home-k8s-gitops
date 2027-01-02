@@ -1,0 +1,46 @@
+---
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: fail2ban
+  namespace: {{ .Release.Namespace }}
+spec:
+  plugin:
+    fail2ban:
+      logLevel: INFO
+      enableBlockLogs: true
+      sourceCriterion:
+        ipStrategy:
+          depth: 1
+      allowlist:
+        ip:
+          - "172.30.0.0/20"
+          - "192.168.0.0/17"
+          - "127.0.0.1/32"
+          - "::1"
+      rules:
+        enabled: true
+        # 401 = bad credentials on Mealie/PocketID,
+        # 403 = forbidden
+        # 404 = probing paths that do not exist,
+        # 429 = upstream rate-limited.
+        statuscode: "401,403,404,429"
+        urlregexps:
+          - {regexp: '(?i)^/wp-', mode: block}
+          - {regexp: '(?i)^/xmlrpc\.php', mode: block}
+          - {regexp: '(?i)^/\.(env|git|svn|hg|htpasswd|htaccess)', mode: block}
+          - {regexp: '(?i)^/(phpmyadmin|pma|adminer|myadmin|phpinfo|info\.php|test\.php|config\.php|index\.php)', mode: block}
+          - {regexp: '(?i)^/actuator', mode: block}
+          - {regexp: '(?i)^/(server-status|server-info|console|manager/html|jenkins|grafana|kibana)', mode: block}
+          - {regexp: '(?i)^/(HNAP1|setup\.cgi|boaform|ebox|cgi-bin/luci|axis-cgi|ISAPI|onvif)', mode: block}
+          - {regexp: '(?i)^/(remote\.php|owncloud|nextcloud|seafile)', mode: block}
+          - {regexp: '(?i)^/(backup|backups|dump|database)', mode: block}
+          - {regexp: '(?i)^/(vendor|composer\.json|package\.json|yarn\.lock|Gemfile)', mode: block}
+        # 5 counted failures in 10 minutes -> ban
+        findtime: "10m"
+        maxretry: 5
+        bantime: "1h"
+      jail:
+        - type: inMemory
+          configuration:
+            path: ""

@@ -100,6 +100,8 @@ traefik:
         advertisedPort: 8443
       http:
         middlewares:
+          # First: banned IPs get a 429 before any other middleware/backend work.
+          - traefik_fail2ban@kubernetescrd
           - traefik_security-headers@kubernetescrd
           - traefik_rate-limit@kubernetescrd
           - traefik_conn-limit@kubernetescrd
