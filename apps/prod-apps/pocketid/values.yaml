@@ -21,7 +21,8 @@ pocket-id-instance:
       userManagement:
         allowUserSignups: "disabled"
         emailsVerified: true
-      auditLogRetentionDays: 14
+      auditLogRetentionDays: 21
+      trustedProxies: true
       timezone: "America/New_York"
       smtp:
         host: "smtp.eu.mailgun.org"
@@ -44,10 +45,6 @@ pocket-id-instance:
         size: 1Gi
         storageClass: ec-gold
       env:
-        - name: AUDIT_LOG_RETENTION_DAYS
-          value: "21"
-        - name: TRUST_PROXY
-          value: "true"
         - name: LOG_JSON
           value: "true"
         
